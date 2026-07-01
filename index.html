@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ALKON — Алюминиевые окна, двери и душевые кабины</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0a0a0a;
+    --bg-2: #141414;
+    --bg-3: #1c1c1c;
+    --text: #ffffff;
+    --text-dim: #a0a0a0;
+    --accent: #c9a96e;
+    --accent-2: #e0c48c;
+    --border: #2a2a2a;
+    --success: #4caf50;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+  body.no-scroll { overflow: hidden; position: fixed; width: 100%; }
+
+  /* ============ PRELOADER ============ */
+  #preloader {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .preloader-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    font-weight: 900;
+    letter-spacing: 0.3em;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .preloader-logo span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(60px);
+    animation: letterIn 0.6s forwards;
+  }
+  .preloader-logo span:nth-child(1) { animation-delay: 0.3s; }
+  .preloader-logo span:nth-child(2) { animation-delay: 0.45s; }
+  .preloader-logo span:nth-child(3) { animation-delay: 0.6s; }
+  .preloader-logo span:nth-child(4) { animation-delay: 0.75s; }
+  .preloader-logo span:nth-child(5) { animation-delay: 0.9s; }
+
+  @keyframes letterIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .preloader-line {
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin-top: 2rem;
+    animation: lineGrow 1.5s ease forwards 1.2s;
+  }
+  @keyframes lineGrow {
+    to { width: 200px; }
+  }
+
+  .preloader-sub {
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.4em;
+    color: var(--text-dim);
+    opacity: 0;
+    animation: fadeIn 0.6s forwards 1.8s;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .preloader-progress {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 2px;
+    background: #222;
+    overflow: hidden;
+  }
+  .preloader-progress-bar {
+    height: 100%;
+    background: var(--accent);
+    width: 0;
+    animation: progressFill 3.5s ease forwards;
+  }
+  @keyframes progressFill {
+    to { width: 100%; }
+  }
+
+  /* ============ HEADER ============ */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 1.5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(0,0,0,0.8), transparent);
+    transition: background 0.3s;
+  }
+  header.scrolled { background: rgba(10,10,10,0.95); backdrop-filter: blur(20px); }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    color: #fff;
+  }
+  .logo span { color: var(--accent); }
+
+  .header-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .cart-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: #fff;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    -webkit-appearance: none;
+  }
+  .cart-btn:hover, .cart-btn:active { border-color: var(--accent); color: var(--accent); }
+  .cart-count {
+    position: absolute;
+    top: -4px; right: -4px;
+    background: var(--accent);
+    color: #000;
+    font-size: 0.7rem;
+    font-weight: 700;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .burger {
+    width: 44px; height: 44px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.3s;
+    -webkit-appearance: none;
+  }
+  .burger:hover, .burger:active { border-color: var(--accent); }
+  .burger span {
+    display: block;
+    width: 18px; height: 2px;
+    background: #fff;
+    transition: all 0.3s;
+  }
+  .burger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .burger.active span:nth-child(2) { opacity: 0; }
+  .burger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ============ MENU OVERLAY ============ */
+  .menu-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    backdrop-filter: blur(30px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.5s ease;
+  }
+  .menu-overlay.active { opacity: 1; visibility: visible; }
+
+  .menu-content {
+    text-align: center;
+    transform: translateY(30px);
+    transition: transform 0.5s ease;
+  }
+  .menu-overlay.active .menu-content { transform: translateY(0); }
+
+  .menu-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+  .menu-links a {
+    color: #fff;
+    text-decoration: none;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    position: relative;
+    display: inline-block;
+    transition: color 0.3s;
+  }
+  .menu-links a:hover, .menu-links a:active { color: var(--accent); }
+  .menu-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px; left: 0;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width 0.3s;
+  }
+  .menu-links a:hover::after, .menu-links a:active::after { width: 100%; }
+
+  .lang-switcher {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .lang-switcher button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 0.6rem 1.2rem;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+    font-family: 'Inter', sans-serif;
+    -webkit-appearance: none;
+  }
+  .lang-switcher button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+  .lang-switcher button:hover:not(.active), .lang-switcher button:active:not(.active) { border-color: var(--accent); color: #fff; }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: url('https://image.qwenlm.ai/public_source/abd0c560-004b-47b3-8e59-f4c7656be023/1b60263ed-d925-4364-aac0-847e29c1b5ba.png') center/cover;
+    filter: brightness(0.4);
+    transform: scale(1.1);
+    animation: heroZoom 20s ease infinite alternate;
+  }
+  @keyframes heroZoom {
+    to { transform: scale(1); }
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.4), rgba(0,0,0,0.7));
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 2rem;
+    max-width: 1200px;
+  }
+  .hero-tag {
+    display: inline-block;
+    padding: 0.6rem 1.5rem;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 30px;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s forwards 0.3s;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 12vw, 10rem);
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s forwards 0.6s;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-subtitle {
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    color: var(--text-dim);
+    max-width: 600px;
+    margin: 0 auto 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1s forwards 0.9s;
+  }
+  .hero-cta {
+    display: inline-flex;
+    gap: 1rem;
+    opacity: 0;
+    animation: fadeUp 1s forwards 1.2s;
+  }
+  .btn {
+    padding: 1rem 2.5rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    -webkit-appearance: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+  .btn-primary:hover, .btn-primary:active { background: var(--accent-2); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .btn-outline:hover, .btn-outline:active { border-color: var(--accent); color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(10px); }
+  }
+
+  /* ============ SECTIONS ============ */
+  section {
+    padding: 8rem 2rem;
+    position: relative;
+  }
+  .container {
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .section-header {
+    text-align: center;
+    margin-bottom: 5rem;
+  }
+  .section-tag {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .section-desc {
+    color: var(--text-dim);
+    max-width: 600px;
+    margin: 0 auto;
+    font-size: 1.05rem;
+  }
+
+  /* ============ ABOUT ============ */
+  .about { background: var(--bg-2); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .about-img {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    aspect-ratio: 4/5;
+  }
+  .about-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s;
+  }
+  .about-img:hover img { transform: scale(1.05); }
+  .about-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    pointer-events: none;
+  }
+  .about-text h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+  .about-text p {
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+    font-size: 1.05rem;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ============ SERVICES ============ */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+  .service-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-5px);
+  }
+  .service-icon {
+    width: 60px; height: 60px;
+    background: var(--bg-3);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    color: var(--accent);
+    font-size: 1.8rem;
+  }
+  .service-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .service-card p {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+
+  /* ============ PRODUCTS ============ */
+  .products { background: var(--bg-2); }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+  .product-card {
+    background: var(--bg-3);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: all 0.4s;
+  }
+  .product-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--accent);
+  }
+  .product-img {
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    position: relative;
+  }
+  .product-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s;
+  }
+  .product-card:hover .product-img img { transform: scale(1.1); }
+  .product-badge {
+    position: absolute;
+    top: 1rem; left: 1rem;
+    background: var(--accent);
+    color: #000;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .product-info {
+    padding: 1.5rem;
+  }
+  .product-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+  }
+  .product-info p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .product-price {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .add-to-cart {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 0.6rem 1.2rem;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.3s;
+    font-family: 'Inter', sans-serif;
+    -webkit-appearance: none;
+  }
+  .add-to-cart:hover, .add-to-cart:active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  /* ============ CALCULATOR ============ */
+  .calc-container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem;
+  }
+  .calc-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 1rem;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.3s;
+    -webkit-appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .calc-result {
+    grid-column: 1 / -1;
+    background: var(--bg-3);
+    border-radius: 15px;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 1rem;
+  }
+  .calc-result-label {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+  .calc-result-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ============ REVIEWS ============ */
+  .reviews { background: var(--bg-2); }
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+  .review-card {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    position: relative;
+  }
+  .review-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .review-text {
+    color: var(--text-dim);
+    font-style: italic;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+  }
+  .review-author {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .review-avatar {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #000;
+    font-size: 1.2rem;
+  }
+  .review-name {
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+  .review-role {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+  .review-stars {
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  /* ============ CONTACTS ============ */
+  .contacts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+  .contact-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .contact-item {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    align-items: flex-start;
+  }
+  .contact-icon {
+    width: 50px; height: 50px;
+    background: var(--bg-2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .contact-label {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-bottom: 0.3rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .contact-value {
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+  .contact-map {
+    background: var(--bg-2);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    aspect-ratio: 1;
+    position: relative;
+  }
+  .contact-map iframe {
+    width: 100%; height: 100%;
+    border: 0;
+    filter: grayscale(1) invert(1) contrast(0.9);
+  }
+
+  /* ============ FLOATING BUTTONS ============ */
+  .floating-btns {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .float-btn {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transition: all 0.3s;
+    font-size: 1.5rem;
+  }
+  .float-btn:hover, .float-btn:active { transform: scale(1.1) translateY(-3px); }
+  .float-btn.wa { background: #25D366; }
+  .float-btn.tg { background: #0088cc; }
+
+  /* ============ CART MODAL ============ */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(20px);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.4s;
+    padding: 2rem;
+  }
+  .modal.active { opacity: 1; visibility: visible; }
+  .modal-content {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 3rem;
+    transform: scale(0.9);
+    transition: transform 0.4s;
+  }
+  .modal.active .modal-content { transform: scale(1); }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+  }
+  .modal-close {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: #fff;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+    -webkit-appearance: none;
+  }
+  .modal-close:hover, .modal-close:active { border-color: var(--accent); color: var(--accent); }
+
+  .cart-items { margin-bottom: 2rem; }
+  .cart-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+  .cart-item-img {
+    width: 70px; height: 70px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-weight: 600; margin-bottom: 0.3rem; }
+  .cart-item-price { color: var(--accent); font-weight: 700; }
+  .cart-item-remove {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: color 0.3s;
+    -webkit-appearance: none;
+  }
+  .cart-item-remove:hover, .cart-item-remove:active { color: #f44336; }
+  .cart-empty {
+    text-align: center;
+    padding: 3rem 0;
+    color: var(--text-dim);
+  }
+  .cart-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .cart-total span:last-child { color: var(--accent); font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+
+  /* ============ ORDER FORM ============ */
+  .order-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .order-form input, .order-form textarea {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 1rem;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: 'Inter', sans-serif;
+    -webkit-appearance: none;
+  }
+  .order-form input:focus, .order-form textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .order-form textarea { min-height: 100px; resize: vertical; }
+  .order-form button {
+    background: var(--accent);
+    color: #000;
+    padding: 1.2rem;
+    border-radius: 10px;
+    border: none;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    font-family: 'Inter', sans-serif;
+    -webkit-appearance: none;
+  }
+  .order-form button:hover, .order-form button:active { background: var(--accent-2); }
+
+  .success-msg {
+    text-align: center;
+    padding: 2rem;
+  }
+  .success-icon {
+    width: 80px; height: 80px;
+    background: var(--success);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2.5rem;
+    color: #fff;
+  }
+  .success-msg h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+  }
+  .success-msg p { color: var(--text-dim); }
+
+  /* ============ FOOTER ============ */
+  footer {
+    background: #050505;
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+  }
+  .footer-content {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .footer-logo {
+    width: 60px; height: 60px;
+    background: var(--accent);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    border-radius: 10px;
+  }
+  .footer-text {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+  .footer-text span { color: #fff; font-weight: 600; }
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+  }
+  .footer-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover, .footer-links a:active { color: var(--accent); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 900px) {
+    header { padding: 1rem 1.5rem; }
+    section { padding: 5rem 1.5rem; }
+    .about-grid, .contacts-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .calc-form { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; gap: 1.5rem; }
+    .modal-content { padding: 2rem; }
+    .footer-content { flex-direction: column; text-align: center; }
+    .footer-brand { flex-direction: column; }
+    .hero-cta { flex-direction: column; width: 100%; max-width: 300px; margin: 0 auto; }
+    .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="preloader-logo">
+    <span>A</span><span>L</span><span>K</span><span>O</span><span>N</span>
+  </div>
+  <div class="preloader-line"></div>
+  <div class="preloader-sub" data-i18n="preloader">АЛЮМИНИЕВЫЕ КОНСТРУКЦИИ</div>
+  <div class="preloader-progress"><div class="preloader-progress-bar"></div></div>
+</div>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="logo">ALK<span>O</span>N</div>
+  <div class="header-actions">
+    <button class="cart-btn" id="cartBtn" aria-label="Корзина">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="burger" id="burgerBtn" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- MENU OVERLAY -->
+<div class="menu-overlay" id="menuOverlay">
+  <div class="menu-content">
+    <ul class="menu-links">
+      <li><a href="#contacts" data-i18n="menu_contacts">Контакты</a></li>
+      <li><a href="#reviews" data-i18n="menu_reviews">Отзывы</a></li>
+      <li><a href="#contacts" data-i18n="menu_address">Адрес</a></li>
+      <li><a href="#calculator" data-i18n="menu_calculator">Калькулятор</a></li>
+      <li><a href="#services" data-i18n="menu_services">Услуги</a></li>
+    </ul>
+    <div class="lang-switcher">
+      <button class="active" data-lang="ru">RU</button>
+      <button data-lang="en">EN</button>
+      <button data-lang="tj">TJ</button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag" data-i18n="hero_tag">Премиальные алюминиевые конструкции</div>
+    <h1 class="hero-title">ALK<span>O</span>N</h1>
+    <p class="hero-subtitle" data-i18n="hero_sub">Алюминиевые окна, двери и душевые кабины премиум-класса в Душанбе</p>
+    <div class="hero-cta">
+      <a href="#products" class="btn btn-primary" data-i18n="hero_cta1">Каталог</a>
+      <a href="#calculator" class="btn btn-outline" data-i18n="hero_cta2">Рассчитать</a>
+    </div>
+  </div>
+  <div class="scroll-indicator" data-i18n="scroll">Листайте вниз</div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img">
+        <img src="https://image.qwenlm.ai/public_source/abd0c560-004b-47b3-8e59-f4c7656be023/156f6a252-718c-4ab6-9ea7-f9c78c1161d2.png" alt="Installation">
+      </div>
+      <div class="about-text">
+        <div class="section-tag" data-i18n="about_tag">О компании</div>
+        <h3 data-i18n="about_title">Создаём пространство, в котором хочется жить</h3>
+        <p data-i18n="about_p1">ALKON — ведущий поставщик алюминиевых конструкций в Таджикистане. Мы специализируемся на производстве и установке окон, дверей и душевых кабин премиум-класса.</p>
+        <p data-i18n="about_p2">Наши мастера используют только высококачественные материалы и современные технологии, чтобы каждая конструкция служила десятилетиями.</p>
+        <div class="stats">
+          <div><div class="stat-num">10+</div><div class="stat-label" data-i18n="stat_years">Лет опыта</div></div>
+          <div><div class="stat-num">500+</div><div class="stat-label" data-i18n="stat_projects">Проектов</div></div>
+          <div><div class="stat-num">100%</div><div class="stat-label" data-i18n="stat_quality">Качество</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag" data-i18n="services_tag">Наши услуги</div>
+      <h2 class="section-title" data-i18n="services_title">Что мы предлагаем</h2>
+      <p class="section-desc" data-i18n="services_desc">Полный цикл работ — от замера до установки</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon"></div>
+        <h3 data-i18n="s1_title">Замер и консультация</h3>
+        <p data-i18n="s1_desc">Бесплатный выезд специалиста на объект. Точные замеры и профессиональные рекомендации.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🏭</div>
+        <h3 data-i18n="s2_title">Производство</h3>
+        <p data-i18n="s2_desc">Изготовление конструкций на собственном производстве по индивидуальным размерам.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🔧</div>
+        <h3 data-i18n="s3_title">Монтаж</h3>
+        <p data-i18n="s3_desc">Профессиональная установка с гарантией качества. Соблюдение всех технических норм.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🛡️</div>
+        <h3 data-i18n="s4_title">Гарантия</h3>
+        <p data-i18n="s4_desc">Официальная гарантия на все виды работ и материалы. Сервисное обслуживание.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon"></div>
+        <h3 data-i18n="s5_title">Дизайн-проект</h3>
+        <p data-i18n="s5_desc">Разработка индивидуального дизайн-проекта с 3D-визуализацией ваших конструкций.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🚚</div>
+        <h3 data-i18n="s6_title">Доставка</h3>
+        <p data-i18n="s6_desc">Бережная доставка готовых изделий по всему Таджикистану в установленные сроки.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products" id="products">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag" data-i18n="prod_tag">Каталог</div>
+      <h2 class="section-title" data-i18n="prod_title">Наша продукция</h2>
+      <p class="section-desc" data-i18n="prod_desc">Премиальные алюминиевые конструкции для вашего дома и бизнеса</p>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag" data-i18n="calc_tag">Калькулятор</div>
+      <h2 class="section-title" data-i18n="calc_title">Рассчитайте стоимость</h2>
+      <p class="section-desc" data-i18n="calc_desc">Узнайте примерную стоимость вашего заказа</p>
+    </div>
+    <div class="calc-container">
+      <div class="calc-form">
+        <div class="form-group">
+          <label data-i18n="calc_type">Тип конструкции</label>
+          <select id="calcType">
+            <option value="window" data-i18n="opt_window">Окно</option>
+            <option value="door" data-i18n="opt_door">Дверь</option>
+            <option value="shower" data-i18n="opt_shower">Душевая кабина</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="calc_profile">Профиль</label>
+          <select id="calcProfile">
+            <option value="standard" data-i18n="opt_standard">Стандарт</option>
+            <option value="premium" data-i18n="opt_premium">Премиум</option>
+            <option value="luxury" data-i18n="opt_luxury">Люкс</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="calc_width">Ширина (см)</label>
+          <input type="number" id="calcWidth" value="120" min="50" max="300">
+        </div>
+        <div class="form-group">
+          <label data-i18n="calc_height">Высота (см)</label>
+          <input type="number" id="calcHeight" value="140" min="50" max="300">
+        </div>
+        <div class="calc-result">
+          <div class="calc-result-label" data-i18n="calc_est">Примерная стоимость</div>
+          <div class="calc-result-price" id="calcResult">$0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews" id="reviews">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag" data-i18n="rev_tag">Отзывы</div>
+      <h2 class="section-title" data-i18n="rev_title">Что говорят клиенты</h2>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text" data-i18n="r1_text">Отличное качество окон! Установили быстро и аккуратно. Очень доволен результатом, рекомендую всем.</p>
+        <div class="review-author">
+          <div class="review-avatar">А</div>
+          <div><div class="review-name">Алишер Р.</div><div class="review-role" data-i18n="r1_role">Частный клиент</div></div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text" data-i18n="r2_text">Заказывали душевую кабину на заказ. Всё сделали по нашим размерам, качество на высоте. Спасибо ALKON!</p>
+        <div class="review-author">
+          <div class="review-avatar">М</div>
+          <div><div class="review-name">Мадина С.</div><div class="review-role" data-i18n="r2_role">Дизайнер интерьеров</div></div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text" data-i18n="r3_text">Профессиональный подход от замера до установки. Двери выглядят шикарно, работают бесшумно. Лучшая компания в Душанбе!</p>
+        <div class="review-author">
+          <div class="review-avatar">Ф</div>
+          <div><div class="review-name">Фарход К.</div><div class="review-role" data-i18n="r3_role">Владелец бизнеса</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTS -->
+<section id="contacts">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag" data-i18n="cont_tag">Контакты</div>
+      <h2 class="section-title" data-i18n="cont_title">Свяжитесь с нами</h2>
+    </div>
+    <div class="contacts-grid">
+      <div class="contact-info">
+        <h3 data-i18n="cont_head">Мы всегда на связи</h3>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label" data-i18n="cont_addr_label">Адрес</div>
+            <div class="contact-value" data-i18n="cont_addr">г. Душанбе, ул. Рудаки 105</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label" data-i18n="cont_phone_label">Телефон</div>
+            <div class="contact-value">+992 20 030 51 72</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-value">info@alkon.tj</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <div>
+            <div class="contact-label" data-i18n="cont_hours_label">Часы работы</div>
+            <div class="contact-value" data-i18n="cont_hours">Пн-Сб: 9:00 - 18:00</div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-map">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d48423.47858985794!2d68.7573!3d38.5598!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38b5b93e1a6f4e4d%3A0x7d6c7b8a9e0f1a2b!2z0JvQtdGA0LXQutGB0LrQsNGPINGD0LsuINC-0YDQvtCy0L7RgNC-0LLQviDQvtCx0LvQsNGB0YLRjA!5e0!3m2!1sru!2s!4v1234567890" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-content">
+    <div class="footer-brand">
+      <div class="footer-logo">A</div>
+      <div class="footer-text">Website developed by <span>AnuShervon</span></div>
+    </div>
+    <div class="footer-links">
+      <a href="#services" data-i18n="menu_services">Услуги</a>
+      <a href="#contacts" data-i18n="menu_contacts">Контакты</a>
+      <a href="#reviews" data-i18n="menu_reviews">Отзывы</a>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING BUTTONS -->
+<div class="floating-btns">
+  <a href="https://wa.me/992200305172" target="_blank" class="float-btn wa" title="WhatsApp">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+  <a href="https://t.me/tilloew7" target="_blank" class="float-btn tg" title="Telegram">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+  </a>
+</div>
+
+<!-- CART MODAL -->
+<div class="modal" id="cartModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title" data-i18n="cart_title">Корзина</h2>
+      <button class="modal-close" id="closeCartBtn">✕</button>
+    </div>
+    <div id="cartBody"></div>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal" id="orderModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title" data-i18n="order_title">Оставить заявку</h2>
+      <button class="modal-close" id="closeOrderBtn">✕</button>
+    </div>
+    <div id="orderBody"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ============ TRANSLATIONS ============
+  const translations = {
+    ru: {
+      preloader: 'АЛЮМИНИЕВЫЕ КОНСТРУКЦИИ',
+      hero_tag: 'Премиальные алюминиевые конструкции',
+      hero_sub: 'Алюминиевые окна, двери и душевые кабины премиум-класса в Душанбе',
+      hero_cta1: 'Каталог',
+      hero_cta2: 'Рассчитать',
+      scroll: 'Листайте вниз',
+      about_tag: 'О компании',
+      about_title: 'Создаём пространство, в котором хочется жить',
+      about_p1: 'ALKON — ведущий поставщик алюминиевых конструкций в Таджикистане. Мы специализируемся на производстве и установке окон, дверей и душевых кабин премиум-класса.',
+      about_p2: 'Наши мастера используют только высококачественные материалы и современные технологии, чтобы каждая конструкция служила десятилетиями.',
+      stat_years: 'Лет опыта',
+      stat_projects: 'Проектов',
+      stat_quality: 'Качество',
+      services_tag: 'Наши услуги',
+      services_title: 'Что мы предлагаем',
+      services_desc: 'Полный цикл работ — от замера до установки',
+      s1_title: 'Замер и консультация',
+      s1_desc: 'Бесплатный выезд специалиста на объект. Точные замеры и профессиональные рекомендации.',
+      s2_title: 'Производство',
+      s2_desc: 'Изготовление конструкций на собственном производстве по индивидуальным размерам.',
+      s3_title: 'Монтаж',
+      s3_desc: 'Профессиональная установка с гарантией качества. Соблюдение всех технических норм.',
+      s4_title: 'Гарантия',
+      s4_desc: 'Официальная гарантия на все виды работ и материалы. Сервисное обслуживание.',
+      s5_title: 'Дизайн-проект',
+      s5_desc: 'Разработка индивидуального дизайн-проекта с 3D-визуализацией ваших конструкций.',
+      s6_title: 'Доставка',
+      s6_desc: 'Бережная доставка готовых изделий по всему Таджикистану в установленные сроки.',
+      prod_tag: 'Каталог',
+      prod_title: 'Наша продукция',
+      prod_desc: 'Премиальные алюминиевые конструкции для вашего дома и бизнеса',
+      calc_tag: 'Калькулятор',
+      calc_title: 'Рассчитайте стоимость',
+      calc_desc: 'Узнайте примерную стоимость вашего заказа',
+      calc_type: 'Тип конструкции',
+      calc_profile: 'Профиль',
+      calc_width: 'Ширина (см)',
+      calc_height: 'Высота (см)',
+      calc_est: 'Примерная стоимость',
+      opt_window: 'Окно',
+      opt_door: 'Дверь',
+      opt_shower: 'Душевая кабина',
+      opt_standard: 'Стандарт',
+      opt_premium: 'Премиум',
+      opt_luxury: 'Люкс',
+      rev_tag: 'Отзывы',
+      rev_title: 'Что говорят клиенты',
+      r1_text: 'Отличное качество окон! Установили быстро и аккуратно. Очень доволен результатом, рекомендую всем.',
+      r1_role: 'Частный клиент',
+      r2_text: 'Заказывали душевую кабину на заказ. Всё сделали по нашим размерам, качество на высоте. Спасибо ALKON!',
+      r2_role: 'Дизайнер интерьеров',
+      r3_text: 'Профессиональный подход от замера до установки. Двери выглядят шикарно, работают бесшумно. Лучшая компания в Душанбе!',
+      r3_role: 'Владелец бизнеса',
+      cont_tag: 'Контакты',
+      cont_title: 'Свяжитесь с нами',
+      cont_head: 'Мы всегда на связи',
+      cont_addr_label: 'Адрес',
+      cont_addr: 'г. Душанбе, ул. Рудаки 105',
+      cont_phone_label: 'Телефон',
+      cont_hours_label: 'Часы работы',
+      cont_hours: 'Пн-Сб: 9:00 - 18:00',
+      menu_contacts: 'Контакты',
+      menu_reviews: 'Отзывы',
+      menu_address: 'Адрес',
+      menu_calculator: 'Калькулятор',
+      menu_services: 'Услуги',
+      cart_title: 'Корзина',
+      cart_empty: 'Ваша корзина пуста',
+      cart_total: 'Итого',
+      order_now: 'Оставить заявку',
+      order_title: 'Оставить заявку',
+      order_name: 'Имя',
+      order_call: 'Как к вам обращаться',
+      order_phone: 'Номер телефона',
+      order_address: 'Адрес',
+      order_info: 'Дополнительная информация (по желанию)',
+      order_submit: 'Отправить',
+      order_success_title: 'Спасибо!',
+      order_success_text: 'Ваша заявка успешно отправлена. Мы свяжемся с вами в ближайшее время.',
+      add_to_cart: 'В корзину',
+      from: 'от',
+      products: [
+        { name: 'Алюминиевое окно', desc: 'Двухкамерный стеклопакет, премиум профиль', price: 450, badge: 'Хит' },
+        { name: 'Входная дверь', desc: 'Усиленная конструкция, многоточечный замок', price: 890, badge: 'Новинка' },
+        { name: 'Душевая кабина', desc: 'Закалённое стекло, алюминиевый каркас', price: 1200, badge: 'Премиум' },
+        { name: 'Раздвижное окно', desc: 'Панорамное остекление, система slide', price: 680, badge: '' },
+        { name: 'Балконная дверь', desc: 'Тёплый профиль, энергосбережение', price: 520, badge: '' },
+        { name: 'Душевой уголок', desc: 'Угловая конструкция, матовое стекло', price: 950, badge: 'Топ' }
+      ]
+    },
+    en: {
+      preloader: 'ALUMINUM STRUCTURES',
+      hero_tag: 'Premium aluminum structures',
+      hero_sub: 'Premium aluminum windows, doors and shower cabins in Dushanbe',
+      hero_cta1: 'Catalog',
+      hero_cta2: 'Calculate',
+      scroll: 'Scroll down',
+      about_tag: 'About us',
+      about_title: 'Creating spaces you want to live in',
+      about_p1: 'ALKON is a leading supplier of aluminum structures in Tajikistan. We specialize in manufacturing and installing premium windows, doors and shower cabins.',
+      about_p2: 'Our craftsmen use only high-quality materials and modern technologies so that every structure lasts for decades.',
+      stat_years: 'Years of experience',
+      stat_projects: 'Projects',
+      stat_quality: 'Quality',
+      services_tag: 'Our services',
+      services_title: 'What we offer',
+      services_desc: 'Full cycle of work — from measurement to installation',
+      s1_title: 'Measurement & Consultation',
+      s1_desc: 'Free specialist visit to your site. Accurate measurements and professional recommendations.',
+      s2_title: 'Manufacturing',
+      s2_desc: 'Production of structures at our own facility according to individual dimensions.',
+      s3_title: 'Installation',
+      s3_desc: 'Professional installation with quality guarantee. Compliance with all technical standards.',
+      s4_title: 'Warranty',
+      s4_desc: 'Official warranty on all types of work and materials. Service maintenance.',
+      s5_title: 'Design Project',
+      s5_desc: 'Development of an individual design project with 3D visualization of your structures.',
+      s6_title: 'Delivery',
+      s6_desc: 'Careful delivery of finished products throughout Tajikistan within established deadlines.',
+      prod_tag: 'Catalog',
+      prod_title: 'Our products',
+      prod_desc: 'Premium aluminum structures for your home and business',
+      calc_tag: 'Calculator',
+      calc_title: 'Calculate the cost',
+      calc_desc: 'Find out the approximate cost of your order',
+      calc_type: 'Structure type',
+      calc_profile: 'Profile',
+      calc_width: 'Width (cm)',
+      calc_height: 'Height (cm)',
+      calc_est: 'Estimated cost',
+      opt_window: 'Window',
+      opt_door: 'Door',
+      opt_shower: 'Shower cabin',
+      opt_standard: 'Standard',
+      opt_premium: 'Premium',
+      opt_luxury: 'Luxury',
+      rev_tag: 'Reviews',
+      rev_title: 'What clients say',
+      r1_text: 'Excellent window quality! Installed quickly and neatly. Very satisfied with the result, recommend to everyone.',
+      r1_role: 'Private client',
+      r2_text: 'Ordered a custom shower cabin. Everything was made to our dimensions, quality is top notch. Thanks ALKON!',
+      r2_role: 'Interior designer',
+      r3_text: 'Professional approach from measurement to installation. The doors look gorgeous, work silently. Best company in Dushanbe!',
+      r3_role: 'Business owner',
+      cont_tag: 'Contacts',
+      cont_title: 'Contact us',
+      cont_head: 'We are always in touch',
+      cont_addr_label: 'Address',
+      cont_addr: 'Dushanbe, Rudaki st. 105',
+      cont_phone_label: 'Phone',
+      cont_hours_label: 'Working hours',
+      cont_hours: 'Mon-Sat: 9:00 - 18:00',
+      menu_contacts: 'Contacts',
+      menu_reviews: 'Reviews',
+      menu_address: 'Address',
+      menu_calculator: 'Calculator',
+      menu_services: 'Services',
+      cart_title: 'Cart',
+      cart_empty: 'Your cart is empty',
+      cart_total: 'Total',
+      order_now: 'Place an order',
+      order_title: 'Place an order',
+      order_name: 'Name',
+      order_call: 'How to address you',
+      order_phone: 'Phone number',
+      order_address: 'Address',
+      order_info: 'Additional information (optional)',
+      order_submit: 'Submit',
+      order_success_title: 'Thank you!',
+      order_success_text: 'Your request has been successfully submitted. We will contact you shortly.',
+      add_to_cart: 'Add to cart',
+      from: 'from',
+      products: [
+        { name: 'Aluminum Window', desc: 'Double-glazed, premium profile', price: 450, badge: 'Hit' },
+        { name: 'Entrance Door', desc: 'Reinforced structure, multi-point lock', price: 890, badge: 'New' },
+        { name: 'Shower Cabin', desc: 'Tempered glass, aluminum frame', price: 1200, badge: 'Premium' },
+        { name: 'Sliding Window', desc: 'Panoramic glazing, slide system', price: 680, badge: '' },
+        { name: 'Balcony Door', desc: 'Warm profile, energy saving', price: 520, badge: '' },
+        { name: 'Shower Corner', desc: 'Corner structure, frosted glass', price: 950, badge: 'Top' }
+      ]
+    },
+    tj: {
+      preloader: 'СОХТМОНИ АЛЮМИНИЙ',
+      hero_tag: 'Сохтмони алюминийи премиум',
+      hero_sub: 'Тирезаҳо, дарҳо ва кабинаҳои душии алюминийи премиум дар Душанбе',
+      hero_cta1: 'Каталог',
+      hero_cta2: 'исоб кардан',
+      scroll: 'Поён равед',
+      about_tag: 'Дар бораи мо',
+      about_title: 'Фазоеро месозем, ки дар он зиндагӣ кардан мехоҳед',
+      about_p1: 'ALKON — таъминкунандаи пешбари сохтмони алюминий дар Тоҷикистон. Мо дар истеҳсол ва насби тирезаҳо, дарҳо ва кабинаҳои душии премиум ихтисос дорем.',
+      about_p2: 'Устоҳои мо танҳо маводҳои баландсифат ва технологияҳои муосирро истифода мебаранд, то ҳар як сохтмон даҳсолаҳо хизмат кунад.',
+      stat_years: 'Солҳои таҷриба',
+      stat_projects: 'Лоиҳаҳо',
+      stat_quality: 'Сифат',
+      services_tag: 'Хизматрасониҳои мо',
+      services_title: 'Чӣ пешниҳод мекунем',
+      services_desc: 'Давраи пурраи кор — аз ченкунӣ то насб',
+      s1_title: 'Ченкунӣ ва машварат',
+      s1_desc: 'Ташрифи ройгони мутахассис ба объект. Ченкунии дақиқ ва тавсияҳои касбӣ.',
+      s2_title: 'Истеҳсол',
+      s2_desc: 'Истеҳсоли сохтмонҳо дар корхонаи худ мувофиқи андозаҳои инфиродӣ.',
+      s3_title: 'Насб',
+      s3_desc: 'Насби касбӣ бо кафолати сифат. Риояи ҳамаи меъёрҳои техникӣ.',
+      s4_title: 'Кафолат',
+      s4_desc: 'Кафолати расмӣ барои ҳамаи намудҳои кор ва мавод. Хизматрасонии техникӣ.',
+      s5_title: 'Лоиҳаи дизайн',
+      s5_desc: 'Таҳияи лоиҳаи дизайни инфиродӣ бо визуализатсияи 3D-и сохтмонҳои шумо.',
+      s6_title: 'Интиқол',
+      s6_desc: 'Интиқоли эҳтиёткоронаи маҳсулоти тайёр дар тамоми Тоҷикистон дар муҳлати муайян.',
+      prod_tag: 'Каталог',
+      prod_title: 'Маҳсулоти мо',
+      prod_desc: 'Сохтмони алюминийи премиум барои хона ва тиҷорати шумо',
+      calc_tag: 'Калкулятор',
+      calc_title: 'Нархро ҳисоб кунед',
+      calc_desc: 'Нархи тахминии фармоиши худро бидонед',
+      calc_type: 'Навъи сохтмон',
+      calc_profile: 'Профил',
+      calc_width: 'Васеъӣ (см)',
+      calc_height: 'Баландӣ (см)',
+      calc_est: 'Нархи тахминӣ',
+      opt_window: 'Тиреза',
+      opt_door: 'Дар',
+      opt_shower: 'Кабинаи душ',
+      opt_standard: 'Стандарт',
+      opt_premium: 'Премиум',
+      opt_luxury: 'Люкс',
+      rev_tag: 'Баррасиҳо',
+      rev_title: 'Муштариён чӣ мегӯянд',
+      r1_text: 'Сифати аълои тирезаҳо! Тез ва тоза насб карданд. Аз натиҷа хеле қаноатмандам, ба ҳама тавсия медиҳам.',
+      r1_role: 'Муштариҳои хусусӣ',
+      r2_text: 'Кабинаи душии фармоишӣ фармоиш додем. Ҳамаашро мувофиқи андозаҳои мо сохтанд, сифат баланд. Ташаккур ALKON!',
+      r2_role: 'Дизайнери дохилӣ',
+      r3_text: 'Муносибати касбӣ аз ченкунӣ то насб. Дарҳо зебо менамоянд, бесадо кор мекунанд. Беҳтарин ширкат дар Душанбе!',
+      r3_role: 'Соҳиби тиҷорат',
+      cont_tag: 'Тамос',
+      cont_title: 'Бо мо тамос гиред',
+      cont_head: 'Мо ҳамеша дар тамос ҳастем',
+      cont_addr_label: 'Суроға',
+      cont_addr: 'ш. Душанбе, кӯч. Рӯдакӣ 105',
+      cont_phone_label: 'Телефон',
+      cont_hours_label: 'Соатҳои корӣ',
+      cont_hours: 'Душ-Шанбе: 9:00 - 18:00',
+      menu_contacts: 'Тамос',
+      menu_reviews: 'Баррасиҳо',
+      menu_address: 'Суроға',
+      menu_calculator: 'Калкулятор',
+      menu_services: 'Хизматрасониҳо',
+      cart_title: 'Сабад',
+      cart_empty: 'Сабади шумо холӣ аст',
+      cart_total: 'Ҷамъ',
+      order_now: 'Фармоиш додан',
+      order_title: 'Фармоиш додан',
+      order_name: 'Ном',
+      order_call: 'Чӣ тавр муроҷиат кунем',
+      order_phone: 'Рақами телефон',
+      order_address: 'Суроға',
+      order_info: 'Маълумоти иловагӣ (ихтиёрӣ)',
+      order_submit: 'Фиристодан',
+      order_success_title: 'Ташаккур!',
+      order_success_text: 'Фармоиши шумо бо муваффақият фиристода шуд. Мо ба наздикӣ бо шумо тамос мегирем.',
+      add_to_cart: 'Ба сабад',
+      from: 'аз',
+      products: [
+        { name: 'Тирезаи алюминий', desc: 'Шишаи дукамерагӣ, профили премиум', price: 450, badge: 'Хит' },
+        { name: 'Дари даромадгоҳ', desc: 'Сохтмони мустаҳкам, қулфи бисёрнуқтагӣ', price: 890, badge: 'Нав' },
+        { name: 'Кабинаи душ', desc: 'Шишаи тобнок, чаҳорчӯбаи алюминий', price: 1200, badge: 'Премиум' },
+        { name: 'Тирезаи лағжанда', desc: 'Шишабандии панорамӣ, системаи slide', price: 680, badge: '' },
+        { name: 'Дари балкон', desc: 'Профили гарм, сарфаи энергия', price: 520, badge: '' },
+        { name: 'Кунҷи душ', desc: 'Сохтмони кунҷӣ, шишаи мат', price: 950, badge: 'Топ' }
+      ]
+    }
+  };
+
+  let currentLang = 'ru';
+  let cart = [];
+
+  const productImages = [
+    'https://image.qwenlm.ai/public_source/abd0c560-004b-47b3-8e59-f4c7656be023/19e18fb53-b369-4ada-9d63-9d4da34a8087.png',
+    'https://image.qwenlm.ai/public_source/abd0c560-004b-47b3-8e59-f4c7656be023/15431bb1e-0f8f-49d1-bd7c-4e2e0486face.png',
+    'https://image.qwenlm.ai/public_source/abd0c560-004b-47b3-8e59-f4c7656be023/14a447794-76ba-4e3b-921c-bf63859d917d.png',
+    'https://image.qwenlm.ai/public_source/abd0c560-004b-47b3-8e59-f4c7656be023/19e18fb53-b369-4ada-9d63-9d4da34a8087.png',
+    'https://image.qwenlm.ai/public_source/abd0c560-004b-47b3-8e59-f4c7656be023/15431bb1e-0f8f-49d1-bd7c-4e2e0486face.png',
+    'https://image.qwenlm.ai/public_source/abd0c560-004b-47b3-8e59-f4c7656be023/14a447794-76ba-4e3b-921c-bf63859d917d.png'
+  ];
+
+  // ============ PRELOADER ============
+  window.addEventListener('load', function() {
+    setTimeout(function() {
+      var preloader = document.getElementById('preloader');
+      if (preloader) {
+        preloader.classList.add('hidden');
+        setTimeout(function() {
+          document.body.classList.remove('no-scroll');
+        }, 800);
+      }
+    }, 4000);
+  });
+
+  // ============ HEADER SCROLL ============
+  window.addEventListener('scroll', function() {
+    var header = document.getElementById('header');
+    if (window.scrollY > 100) {
+      header.classList.add('scrolled');
+    } else {
+      header.classList.remove('scrolled');
+    }
+  });
+
+  // ============ MENU ============
+  var burgerBtn = document.getElementById('burgerBtn');
+  var menuOverlay = document.getElementById('menuOverlay');
+
+  function toggleMenu() {
+    if (menuOverlay && burgerBtn) {
+      menuOverlay.classList.toggle('active');
+      burgerBtn.classList.toggle('active');
+      if (menuOverlay.classList.contains('active')) {
+        document.body.classList.add('no-scroll');
+      } else {
+        document.body.classList.remove('no-scroll');
+      }
+    }
+  }
+
+  if (burgerBtn) {
+    burgerBtn.addEventListener('click', toggleMenu);
+  }
+
+  // Close menu on link click
+  var menuLinks = document.querySelectorAll('.menu-links a');
+  menuLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      if (menuOverlay.classList.contains('active')) {
+        toggleMenu();
+      }
+    });
+  });
+
+  // ============ LANGUAGE ============
+  function setLang(lang) {
+    currentLang = lang;
+    var langBtns = document.querySelectorAll('.lang-switcher button');
+    langBtns.forEach(function(btn) {
+      btn.classList.remove('active');
+      if (btn.getAttribute('data-lang') === lang) {
+        btn.classList.add('active');
+      }
+    });
+    document.documentElement.lang = lang;
+
+    var elements = document.querySelectorAll('[data-i18n]');
+    elements.forEach(function(el) {
+      var key = el.getAttribute('data-i18n');
+      if (translations[lang] && translations[lang][key]) {
+        el.textContent = translations[lang][key];
+      }
+    });
+
+    renderProducts();
+    renderCart();
+    calculate();
+  }
+
+  var langBtns = document.querySelectorAll('.lang-switcher button');
+  langBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var lang = this.getAttribute('data-lang');
+      if (lang) setLang(lang);
+    });
+  });
+
+  // ============ PRODUCTS ============
+  function renderProducts() {
+    var grid = document.getElementById('productsGrid');
+    if (!grid) return;
+    var t = translations[currentLang];
+    if (!t || !t.products) return;
+
+    grid.innerHTML = t.products.map(function(p, i) {
+      return '<div class="product-card">' +
+        '<div class="product-img">' +
+          '<img src="' + productImages[i] + '" alt="' + p.name + '">' +
+          (p.badge ? '<div class="product-badge">' + p.badge + '</div>' : '') +
+        '</div>' +
+        '<div class="product-info">' +
+          '<h3>' + p.name + '</h3>' +
+          '<p>' + p.desc + '</p>' +
+          '<div class="product-footer">' +
+            '<div class="product-price">' + t.from + ' $' + p.price + '</div>' +
+            '<button class="add-to-cart" data-index="' + i + '">' + t.add_to_cart + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    // Attach click handlers
+    var addBtns = grid.querySelectorAll('.add-to-cart');
+    addBtns.forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        var index = parseInt(this.getAttribute('data-index'));
+        addToCart(index, this);
+      });
+    });
+  }
+
+  // ============ CART ============
+  function addToCart(index, btnElement) {
+    var t = translations[currentLang];
+    if (!t || !t.products[index]) return;
+    var product = t.products[index];
+    var existing = cart.find(function(c) { return c.index === index && c.lang === currentLang; });
+    if (existing) {
+      existing.qty++;
+    } else {
+      cart.push({ index: index, lang: currentLang, qty: 1, name: product.name, price: product.price });
+    }
+    updateCartCount();
+    if (btnElement) {
+      var originalText = btnElement.textContent;
+      btnElement.textContent = '✓';
+      setTimeout(function() { btnElement.textContent = originalText; }, 800);
+    }
+  }
+
+  function updateCartCount() {
+    var total = cart.reduce(function(s, c) { return s + c.qty; }, 0);
+    var countEl = document.getElementById('cartCount');
+    if (countEl) countEl.textContent = total;
+  }
+
+  function openCart() {
+    renderCart();
+    var modal = document.getElementById('cartModal');
+    if (modal) {
+      modal.classList.add('active');
+      document.body.classList.add('no-scroll');
+    }
+  }
+  function closeCart() {
+    var modal = document.getElementById('cartModal');
+    if (modal) {
+      modal.classList.remove('active');
+      document.body.classList.remove('no-scroll');
+    }
+  }
+
+  function renderCart() {
+    var body = document.getElementById('cartBody');
+    if (!body) return;
+    var t = translations[currentLang];
+    if (!t) return;
+
+    if (cart.length === 0) {
+      body.innerHTML = '<div class="cart-empty">' + t.cart_empty + '</div>';
+      return;
+    }
+    var total = 0;
+    var html = '<div class="cart-items">';
+    cart.forEach(function(item, i) {
+      total += item.price * item.qty;
+      html += '<div class="cart-item">' +
+        '<div class="cart-item-img"><img src="' + productImages[item.index] + '" alt=""></div>' +
+        '<div class="cart-item-info">' +
+          '<div class="cart-item-name">' + item.name + ' × ' + item.qty + '</div>' +
+          '<div class="cart-item-price">$' + (item.price * item.qty) + '</div>' +
+        '</div>' +
+        '<button class="cart-item-remove" data-cart-index="' + i + '">✕</button>' +
+      '</div>';
+    });
+    html += '</div>';
+    html += '<div class="cart-total"><span>' + t.cart_total + '</span><span>$' + total + '</span></div>';
+    html += '<button class="btn btn-primary" id="orderNowBtn" style="width:100%;justify-content:center;">' + t.order_now + '</button>';
+    body.innerHTML = html;
+
+    // Attach handlers
+    var removeBtns = body.querySelectorAll('.cart-item-remove');
+    removeBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var idx = parseInt(this.getAttribute('data-cart-index'));
+        removeFromCart(idx);
+      });
+    });
+
+    var orderBtn = document.getElementById('orderNowBtn');
+    if (orderBtn) {
+      orderBtn.addEventListener('click', openOrder);
+    }
+  }
+
+  function removeFromCart(i) {
+    cart.splice(i, 1);
+    updateCartCount();
+    renderCart();
+  }
+
+  // Cart button
+  var cartBtn = document.getElementById('cartBtn');
+  if (cartBtn) cartBtn.addEventListener('click', openCart);
+
+  var closeCartBtn = document.getElementById('closeCartBtn');
+  if (closeCartBtn) closeCartBtn.addEventListener('click', closeCart);
+
+  // ============ ORDER ============
+  function openOrder() {
+    closeCart();
+    setTimeout(function() {
+      var t = translations[currentLang];
+      if (!t) return;
+      var orderBody = document.getElementById('orderBody');
+      if (!orderBody) return;
+      orderBody.innerHTML = '<form class="order-form" id="orderForm">' +
+        '<input type="text" placeholder="' + t.order_name + '" required>' +
+        '<input type="text" placeholder="' + t.order_call + '" required>' +
+        '<input type="tel" placeholder="' + t.order_phone + '" required>' +
+        '<input type="text" placeholder="' + t.order_address + '" required>' +
+        '<textarea placeholder="' + t.order_info + '"></textarea>' +
+        '<button type="submit">' + t.order_submit + '</button>' +
+      '</form>';
+
+      var form = document.getElementById('orderForm');
+      if (form) {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          submitOrder();
+        });
+      }
+
+      var modal = document.getElementById('orderModal');
+      if (modal) {
+        modal.classList.add('active');
+        document.body.classList.add('no-scroll');
+      }
+    }, 300);
+  }
+  function closeOrder() {
+    var modal = document.getElementById('orderModal');
+    if (modal) {
+      modal.classList.remove('active');
+      document.body.classList.remove('no-scroll');
+    }
+  }
+
+  function submitOrder() {
+    var t = translations[currentLang];
+    if (!t) return;
+    var orderBody = document.getElementById('orderBody');
+    if (!orderBody) return;
+    orderBody.innerHTML = '<div class="success-msg">' +
+      '<div class="success-icon">✓</div>' +
+      '<h3>' + t.order_success_title + '</h3>' +
+      '<p>' + t.order_success_text + '</p>' +
+    '</div>';
+    cart = [];
+    updateCartCount();
+    setTimeout(function() { closeOrder(); }, 3000);
+  }
+
+  var closeOrderBtn = document.getElementById('closeOrderBtn');
+  if (closeOrderBtn) closeOrderBtn.addEventListener('click', closeOrder);
+
+  // ============ CALCULATOR ============
+  function calculate() {
+    var typeEl = document.getElementById('calcType');
+    var profileEl = document.getElementById('calcProfile');
+    var widthEl = document.getElementById('calcWidth');
+    var heightEl = document.getElementById('calcHeight');
+    var resultEl = document.getElementById('calcResult');
+
+    if (!typeEl || !profileEl || !widthEl || !heightEl || !resultEl) return;
+
+    var type = typeEl.value;
+    var profile = profileEl.value;
+    var w = parseFloat(widthEl.value) || 100;
+    var h = parseFloat(heightEl.value) || 100;
+    var area = (w * h) / 10000;
+
+    var basePrices = { window: 150, door: 250, shower: 300 };
+    var profileMult = { standard: 1, premium: 1.5, luxury: 2.2 };
+
+    var price = Math.round(basePrices[type] * profileMult[profile] * area * 10) / 10;
+    resultEl.textContent = '$' + price;
+  }
+
+  var calcType = document.getElementById('calcType');
+  var calcProfile = document.getElementById('calcProfile');
+  var calcWidth = document.getElementById('calcWidth');
+  var calcHeight = document.getElementById('calcHeight');
+
+  if (calcType) calcType.addEventListener('change', calculate);
+  if (calcProfile) calcProfile.addEventListener('change', calculate);
+  if (calcWidth) calcWidth.addEventListener('input', calculate);
+  if (calcHeight) calcHeight.addEventListener('input', calculate);
+
+  // ============ MODAL BACKDROP CLOSE ============
+  var modals = document.querySelectorAll('.modal');
+  modals.forEach(function(m) {
+    m.addEventListener('click', function(e) {
+      if (e.target === m) {
+        m.classList.remove('active');
+        document.body.classList.remove('no-scroll');
+      }
+    });
+  });
+
+  // ============ INIT ============
+  renderProducts();
+  calculate();
+
+})();
+</script>
+</body>
+</html>
+
